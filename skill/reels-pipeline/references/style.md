@@ -23,6 +23,10 @@
 
 В сценах с вырезками, схемами и появлением слоёв используй [справочник «Бумажный коллаж»](paper-collage.md). В нём 14 приёмов из разбора шорта про каблуки, визуальные правила и проверка анимации по состояниям кадра.
 
+## Ведущий и материал в одном кадре
+
+[Справочник Think Bigger](presenter-and-footage.md) описывает круг ведущего, раздельные наезды на ведущего и нижнюю вставку, последовательные появления и монтаж внутри сплита.
+
 ## Sound
 - Few effects, only jokes/transitions, well under the voice. No whoosh after a sentence that doesn't cut to a new full-screen scene. Literal sound design (nut cracking, rain, volcano) is "дёшевка".
 

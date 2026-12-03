@@ -21,6 +21,10 @@ Write the before, action and result in the planned visual, with the exact spoken
 meaningful overlap. Keep continuous layers mounted across changes in speech. For a layered scene,
 review the three key frames and play the rendered passage at normal and half speed.
 
+For a circular presenter over B-roll or independent push-ins on the speaker and lower panel,
+use [Presenter and Footage](references/presenter-and-footage.md). Specify the layer, focal point,
+and speech cue. Check the sync, panel edges, and new caption position on layout changes.
+
 ## Workflow
 
 Work in small approved steps: agree on a fragment, show **stills** of each scene (`npx remotion render <Comp> <dir> --frames=a,b,c --scale=0.5`), only then animate and render the whole reel.

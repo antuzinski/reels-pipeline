@@ -26,6 +26,8 @@ Claude поставит всё сам (Windows или macOS), спросит т�
 
 Для объясняющих вставок используйте [«Бумажный коллаж»](skill/reels-pipeline/references/paper-collage.md). В справочнике 14 приёмов, включая появление деталей, лупу, сравнение и въезд объектов на переднем плане.
 
+Для ведущего поверх видео, сплитов и мягких приближений есть [правила по референсу Think Bigger](skill/reels-pipeline/references/presenter-and-footage.md).
+
 ## Как этим пользоваться
 
 1. Снимите по [памятке](skill/reels-pipeline/references/shooting-and-cuts.md) (вертикально 4K, оговорился — пауза и фраза заново) и положите видео в `footage/`.
