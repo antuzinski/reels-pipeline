@@ -19,6 +19,10 @@
 - Rejected as cheap: red stamp text, small crossed-out sun icon, small ash in the bottom third, crown on the winner, a plain white title page as a sticker (unreadable → draw a book cover instead), abstract walking figures, "elegant" mash-up meme for the new vampire.
 - Atmosphere effects must stay subtle and creep in gradually (frost: thin edge only, light tint, few flakes) — the narrator must never get lost.
 
+## Бумажный коллаж
+
+В сценах с вырезками, схемами и появлением слоёв используй [справочник «Бумажный коллаж»](paper-collage.md). В нём 14 приёмов из разбора шорта про каблуки, визуальные правила и проверка анимации по состояниям кадра.
+
 ## Sound
 - Few effects, only jokes/transitions, well under the voice. No whoosh after a sentence that doesn't cut to a new full-screen scene. Literal sound design (nut cracking, rain, volcano) is "дёшевка".
 

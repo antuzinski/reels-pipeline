@@ -16,6 +16,11 @@ Read before starting:
 - [references/background.md](references/background.md) — background replacement: matting in Studio, modnet vs ben2-base, 12 background variants, VFR/alpha pitfalls.
 - [references/shooting-and-cuts.md](references/shooting-and-cuts.md) — how to shoot (vertical 4K, light, sound, retakes with a pause) and how cuts, punch-ins, push-ins, key words and loudness are done.
 
+For cut-outs, new layers and interaction within a shot, read [Paper Collage](references/paper-collage.md).
+Write the before, action and result in the planned visual, with the exact spoken trigger, anchor and
+meaningful overlap. Keep continuous layers mounted across changes in speech. For a layered scene,
+review the three key frames and play the rendered passage at normal and half speed.
+
 ## Workflow
 
 Work in small approved steps: agree on a fragment, show **stills** of each scene (`npx remotion render <Comp> <dir> --frames=a,b,c --scale=0.5`), only then animate and render the whole reel.
