@@ -17,3 +17,7 @@ MIT — see [LICENSE](LICENSE). Built with Claude Code on top of [Remotion](http
 
 ## Images (example reel, not included — download links in examples/frankenstein)
 All from Wikimedia Commons, public domain unless noted: Theodor von Holst, *Frankenstein* frontispiece (1831); Pierre-Jacques Volaire, *Eruption of Vesuvius*; Karl Bryullov, *The Last Day of Pompeii*; portraits of Lord Byron (after Thomas Phillips), John Polidori (F. G. Gainsford), Percy Bysshe Shelley (Alfred Clint), Mary Shelley (Richard Rothwell); *The Vampyre* title page (1819, Houghton Library); Count Orlok shadow silhouette (CC0).
+
+## Bundled fonts
+
+Montserrat, Caveat, and Playfair Display are distributed under their SIL Open Font Licenses in [assets/fonts](skill/reels-pipeline/assets/fonts/). The WOFF2 subsets are from Fontsource.

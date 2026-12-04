@@ -1,24 +1,8 @@
-import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
-import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
-import { loadFont as loadPlayfair } from "@remotion/google-fonts/PlayfairDisplay";
+import { loadReelFont } from "../local-fonts";
 
-// Handwritten labels on stickers
-export const { fontFamily: handFont } = loadCaveat("normal", {
-  weights: ["700"],
-  subsets: ["cyrillic", "latin"],
-});
-
-// Stamps
-export const { fontFamily: stampFont } = loadMontserrat("normal", {
-  weights: ["800"],
-  subsets: ["cyrillic", "latin"],
-});
-
-// Big historical numbers
-export const { fontFamily: serifFont } = loadPlayfair("normal", {
-  weights: ["900"],
-  subsets: ["latin"],
-});
+export const handFont = loadReelFont("caveat", "Reels Caveat", 700, ["latin", "cyrillic"]);
+export const stampFont = loadReelFont("montserrat", "Reels Montserrat", 800, ["latin", "cyrillic"]);
+export const serifFont = loadReelFont("playfair-display", "Reels Playfair Display", 900, ["latin"]);
 
 export const ink = "#2b2118";
 export const paper = "#f3ead7";

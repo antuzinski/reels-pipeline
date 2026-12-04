@@ -1,14 +1,6 @@
-// Usage: node scripts/transcribe.mts <video> <out.json> [language=russian]
-// Uses Whisper large-v3-turbo locally (WebGPU); word-level timestamps relative to the source file.
+// Usage: node scripts/transcribe.mts <video> <out.json> [language=russian] [--cpu]
+// Uses Whisper locally; word-level timestamps are relative to the source file.
 import { registerMediabunnyServer } from "@mediabunny/server";
-import {
-  WHISPER_WEBGPU_SAMPLE_RATE,
-  canUseWhisperWebGpu,
-  downloadWhisperModel,
-  loadWhisperModel,
-  toCaptions,
-  transcribe,
-} from "@remotion/whisper-webgpu";
 import {
   ALL_FORMATS,
   Conversion,
@@ -21,14 +13,12 @@ import {
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
-const [src, out, language = "russian"] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const [src, out, language = "russian"] = args.filter((arg) => arg !== "--cpu");
+if (!src || !out) throw new Error("usage: transcribe.mts <video> <out.json> [language] [--cpu]");
+const sampleRate = 16000; // Whisper expects mono 16 kHz PCM.
 
 registerMediabunnyServer();
-
-const support = await canUseWhisperWebGpu();
-if (!support.supported) {
-  throw new Error(support.detailedReason);
-}
 
 type WaveformChunk = {
   startFrame: number;
@@ -62,7 +52,7 @@ const conversion = await Conversion.init({
       forceTranscode: true,
       numberOfChannels: 1,
       sampleFormat: "f32",
-      sampleRate: WHISPER_WEBGPU_SAMPLE_RATE,
+      sampleRate: sampleRate,
       process: (sample) => {
         const waveform = new Float32Array(
           sample.allocationSize({ format: "f32", planeIndex: 0 }) /
@@ -70,7 +60,7 @@ const conversion = await Conversion.init({
         );
         sample.copyTo(waveform, { format: "f32", planeIndex: 0 });
         chunks.push({
-          startFrame: Math.round(sample.timestamp * WHISPER_WEBGPU_SAMPLE_RATE),
+          startFrame: Math.round(sample.timestamp * sampleRate),
           waveform,
         });
         return sample;
@@ -106,16 +96,46 @@ for (const chunk of chunks) {
   }
 }
 
-const model = "large-v3-turbo";
-await downloadWhisperModel({ model });
-await using modelHandle = await loadWhisperModel({ model });
-const transcription = await transcribe({
-  channelWaveform,
-  model,
-  language,
-});
-void modelHandle; // kept alive by `await using` until the script ends
-const { captions } = toCaptions({ whisperWebGpuOutput: transcription });
+async function transcribeOnGpu() {
+  const { canUseWhisperWebGpu, downloadWhisperModel, loadWhisperModel, toCaptions, transcribe } =
+    await import("@remotion/whisper-webgpu");
+  const support = await canUseWhisperWebGpu();
+  if (!support.supported) throw new Error(`${support.detailedReason}. Re-run with --cpu.`);
+  const model = "large-v3-turbo";
+  await downloadWhisperModel({ model });
+  await using modelHandle = await loadWhisperModel({ model });
+  const transcription = await transcribe({ channelWaveform, model, language });
+  void modelHandle; // kept alive through transcribe()
+  return toCaptions({ whisperWebGpuOutput: transcription }).captions;
+}
+
+async function transcribeOnCpu() {
+  const { pipeline } = await import("@huggingface/transformers");
+  const recognize = await pipeline("automatic-speech-recognition", "Xenova/whisper-tiny", {
+    device: "cpu",
+    dtype: "q8",
+  });
+  try {
+    const result = await recognize(channelWaveform, {
+      language,
+      task: "transcribe",
+      return_timestamps: "word",
+      chunk_length_s: 30,
+      stride_length_s: 5,
+    });
+    const chunks: { text: string; timestamp: [number, number | null] }[] =
+      (Array.isArray(result) ? result[0] : result)?.chunks ?? [];
+    return chunks.map(({ text, timestamp: [start, end] }, index) => {
+      const startMs = Math.round(start * 1000);
+      const endMs = Math.round((end ?? chunks[index + 1]?.timestamp[0] ?? waveformLength / sampleRate) * 1000);
+      return { text: index === 0 || text.startsWith(" ") ? text : ` ${text}`, startMs, endMs, timestampMs: startMs, confidence: null };
+    });
+  } finally {
+    await recognize.dispose();
+  }
+}
+
+const captions = args.includes("--cpu") ? await transcribeOnCpu() : await transcribeOnGpu();
 
 await mkdir(dirname(out), { recursive: true });
 await writeFile(out, JSON.stringify(captions, null, 2));

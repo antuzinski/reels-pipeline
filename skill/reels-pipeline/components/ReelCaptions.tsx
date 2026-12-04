@@ -1,6 +1,6 @@
 import type { Caption } from "@remotion/captions";
 import { createTikTokStyleCaptions } from "@remotion/captions";
-import { loadFont } from "@remotion/google-fonts/Montserrat";
+import { loadReelFont } from "./local-fonts";
 import React, { useMemo } from "react";
 import {
   Interactive,
@@ -12,10 +12,7 @@ import {
   type SequenceProps,
 } from "remotion";
 
-const { fontFamily } = loadFont("normal", {
-  weights: ["700"],
-  subsets: ["cyrillic", "latin"],
-});
+const fontFamily = loadReelFont("montserrat", "Reels Montserrat", 700, ["latin", "cyrillic"]);
 
 // Reel-style captions: white bold text with a soft dark shadow, no background.
 // Pages are split only where a caption has pageBreakAfter: true.

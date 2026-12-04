@@ -26,8 +26,10 @@ mkdirSync(LIB, { recursive: true });
 const opus = join(ROOT, "tools", "opus-sound-layer");
 if (!args.has("--skip-kit")) {
   if (!existsSync(opus)) run("git", ["clone", "--depth", "1", "https://github.com/Bodila51/opus-sound-layer", opus]);
-  if (existsSync(join(KIT, "catalog.json"))) console.log("✓ kit already downloaded");
-  else {
+  const catalogPath = join(KIT, "catalog.json");
+  if (existsSync(catalogPath) && !JSON.parse(readFileSync(catalogPath, "utf8")).packagedOnly) {
+    console.log("✓ kit already downloaded");
+  } else {
     console.log("↓ downloading the CC0 kit (several minutes)…");
     run("uv", ["run", "scripts/sfx.py", "kit", "--out", KIT], { cwd: opus });
   }
@@ -54,6 +56,11 @@ if (existsSync(pack)) {
   }
   // Favourites from the kit must be listed in kit/catalog.json to show up
   const catPath = join(KIT, "catalog.json");
+  const shouldCreateCatalog = args.has("--skip-kit") && !existsSync(catPath);
+  if (shouldCreateCatalog) {
+    mkdirSync(KIT, { recursive: true });
+    writeFileSync(catPath, JSON.stringify({ sounds: [], types: [], packagedOnly: true }, null, 2) + "\n");
+  }
   if (existsSync(catPath)) {
     const catalog = JSON.parse(readFileSync(catPath, "utf8"));
     const saved = existsSync(join(LIB, "our-library.json")) ? JSON.parse(readFileSync(join(LIB, "our-library.json"), "utf8")) : {};
@@ -63,6 +70,7 @@ if (existsSync(pack)) {
       const meta = JSON.parse(readFileSync(sidecar, "utf8"));
       catalog.sounds.push({ id, type: id.split("/")[0], file: id + ".wav", tags: meta.tags ?? [], credit: meta.credit ?? "", dur_s: meta.dur_s ?? null, ...meta, id });
     }
+    if (catalog.packagedOnly) catalog.types = [...new Set(catalog.sounds.map((sound) => sound.type))];
     writeFileSync(catPath, JSON.stringify(catalog, null, 2) + "\n");
   }
   console.log("✓ curated favourites in place");
