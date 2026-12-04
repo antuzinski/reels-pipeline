@@ -22,10 +22,14 @@ On Windows, reopen the terminal (or reload PATH) after winget installs.
 ## 2. Get the repo into REELS_HOME
 
 - New machine: `git clone https://github.com/antuzinski/reels-pipeline <REELS_HOME>`.
-- REELS_HOME already exists and is not empty: clone to a temp folder and copy `tools/`, `install/`, `sfx-library/`, `examples/` and the launchers into REELS_HOME **without overwriting** existing files (especially `sfx-library/our-library.json` — ask before replacing it).
+- REELS_HOME already exists and is not empty: clone to a temp folder and copy `skill/`, `tools/`, `install/`, `sfx-library/`, `examples/` and the launchers into REELS_HOME **without overwriting** existing files (especially `sfx-library/our-library.json` — ask before replacing it).
 - macOS: `chmod +x "<REELS_HOME>"/*.command`.
 
-## 3. Claude Code skills and plugin
+## 3. Editor skill
+
+For Codex, copy the full `skill/reels-pipeline` directory to the project’s `.agents/skills/` or the user's `~/.agents/skills/`. Use the same `REELS_HOME` project layout described below. Verify discovery in a fresh session. The Claude video plugin is optional in Codex: use FFmpeg to extract stills and inspect the rendered video with the available media tools.
+
+### Claude Code
 
 ```bash
 npx -y skills@latest add remotion-dev/skills -g -y
@@ -54,17 +58,25 @@ Inside REELS_HOME (skip if `first-reel/` exists):
 npx create-video@latest --yes --blank --no-tailwind first-reel
 cd first-reel
 npm i
-npx remotion add @remotion/media @remotion/captions @remotion/transitions @remotion/google-fonts @remotion/effects
+npx remotion add @remotion/media @remotion/captions @remotion/transitions @remotion/fonts @remotion/effects
 npx remotion add @remotion/whisper-webgpu @huggingface/transformers mediabunny @mediabunny/server
 npx remotion add @remotion/video-matting   # background removal (Studio → Remove background)
 mkdir -p src/graphics scripts captions public/sfx public/graphics ../footage
 ```
-Copy from `skill/reels-pipeline/`: `components/ReelCaptions.tsx`, `components/TalkingHead.tsx` and `components/BgVariants.tsx` → `src/`, `components/graphics/*` → `src/graphics/`, `scripts/*` → `scripts/`. Add to `remotion.config.ts`: `Config.setChromiumOpenGlRenderer("angle");`.
-Run `npx tsc --noEmit` — it should pass (components that reference example images compile even if the images are absent).
+Copy the contents of `skill/reels-pipeline/components/` into `src/`, `skill/reels-pipeline/assets/fonts/` into `public/fonts/`, and `skill/reels-pipeline/scripts/` into `scripts/`. Add to `remotion.config.ts`: `Config.setChromiumOpenGlRenderer("angle");`.
+This bundle was tested with Remotion 4.0.548. Keep all Remotion packages on the same version, and keep the generated project’s npm lockfile. Run `npx tsc --noEmit` — it should pass (components that reference example images compile even if the images are absent).
 
 Raw phone footage goes in `REELS_HOME/footage/`, never in `first-reel/public/` (Remotion copies `public/` to a temp folder on every render). Only working proxies go in `public/`.
 
 ## 5. Sound library
+
+To install just the bundled favourites and build the library page without downloading recordings:
+
+```sh
+node install/setup-sfx-library.mjs --skip-kit --skip-extra
+```
+
+For the full collection:
 
 ```bash
 node install/setup-sfx-library.mjs
@@ -86,9 +98,11 @@ Tell Claude to remember: the workspace path (REELS_HOME), that reels follow the 
 3. `npx tsc --noEmit` in `first-reel` passes.
 4. claude-video: `setup.py --check` exits 0.
 5. Sound library: `sfx-library/index.html` exists; start the helper (`node tools/sfx-board-server.mjs --no-open`), `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8765/sfx-library/index.html` → 200, then stop it.
-6. Render smoke test: in `first-reel`, `npx remotion still <any composition> out/check.png` (create a 1-frame composition if none exists), then delete `out/check.png`.
+6. Run the [synthetic render smoke test](examples/smoke/README.md) to check local fonts, captions, audio, and rendering without downloading a model.
 
 ## Platform notes
+
+- **Linux / Codex Cloud:** use existing Node 22+, npm, and FFmpeg. Use the same Remotion project layout and follow the synthetic render check. When WebGPU is unavailable, pass `--cpu` to use quantized Whisper tiny. The first transcription downloads that model.
 
 - **macOS:** Whisper via `@remotion/whisper-webgpu` works; on Apple Silicon `mlx-whisper` is faster. Mac-only extras: `mlx-whisper`, `parakeet-mlx`, `mlx-audio`.
 - **Windows:** Remotion's bundled `npx remotion ffmpeg` is a minimal build — always use the system FFmpeg for filters.
