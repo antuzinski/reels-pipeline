@@ -66,9 +66,12 @@ if (existsSync(pack)) {
     const saved = existsSync(join(LIB, "our-library.json")) ? JSON.parse(readFileSync(join(LIB, "our-library.json"), "utf8")) : {};
     for (const id of Object.keys(saved.favourites ?? {})) {
       const sidecar = join(KIT, id + ".json");
-      if (catalog.sounds.some((s) => s.id === id) || !existsSync(sidecar)) continue;
+      const index = catalog.sounds.findIndex((sound) => sound.id === id);
+      if (!existsSync(sidecar) || (index !== -1 && !catalog.packagedOnly)) continue;
       const meta = JSON.parse(readFileSync(sidecar, "utf8"));
-      catalog.sounds.push({ id, type: id.split("/")[0], file: id + ".wav", tags: meta.tags ?? [], credit: meta.credit ?? "", dur_s: meta.dur_s ?? null, ...meta, id });
+      const sound = { ...meta, id, type: id.split("/")[0], file: id + ".wav", tags: meta.tags ?? [] };
+      if (index === -1) catalog.sounds.push(sound);
+      else catalog.sounds[index] = sound;
     }
     if (catalog.packagedOnly) catalog.types = [...new Set(catalog.sounds.map((sound) => sound.type))];
     writeFileSync(catPath, JSON.stringify(catalog, null, 2) + "\n");
