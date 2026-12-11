@@ -51,7 +51,7 @@ Work in small approved steps: agree on a fragment, show **stills** of each scene
    - Before using sounds: if `toDelete` is not empty (page opened without the helper), move those files (and `.json` sidecars) to `_deleted/<type>/`, remove them from `kit/catalog.json` or `extra/manifest.json`, clear `toDelete`, rebuild the page (`node tools/build-sfx-board.mjs`). Never hard-delete; never edit the user's comments.
    - If several favourites lack comments (e.g. four similar ticks), ask the user what each is for instead of guessing. If the library is empty or nothing fits, say so and ask the user to pick on the page.
    - More whole recordings: `node tools/fetch-openverse-sfx.mjs [category]` (edit its CATEGORIES; Openverse allows 200 requests/day).
-10. **Render** `npx remotion render <Comp> out/<name>-vN.mp4`, then **normalise loudness** `node scripts/loudness.mjs out/<name>-vN.mp4 out/<name>-vN-final.mp4` (−14 LUFS, ≤ −1.5 dBTP; video copied as is) and hand over the `-final` file; then **review it yourself** with the `watch` skill (claude-video, local engine, no speech backend): read the frames, look for overlaps (e.g. confetti over a speech bubble), cut-off text, stray elements — before sending it to the user.
+10. **Render** `npx remotion render <Comp> out/<name>-vN.mp4`, then **normalise loudness** `node scripts/loudness.mjs out/<name>-vN.mp4 out/<name>-vN-final.mp4` (−14 LUFS, ≤ −1.5 dBTP; video copied as is) and **review the exported file before delivery** using the [pre-delivery visual check](references/paper-collage.md#проверка-перед-выдачей). Use the `watch` skill or a dense sequence of frames from the export. Fix unintended overlaps, clipped text and stray layers, then recheck the revised export.
 
 ## Pitfalls seen
 
